@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - SJ Amigurumis</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            rose: '#F4E3E6',
+                            roseDark: '#D8A7B1',
+                            cream: '#FFF9F5',
+                            creamDark: '#F3E9E0',
+                            purple: '#E4D5F2',
+                            purpleDark: '#B197C7',
+                            text: '#4A3E3D',
+                            accent: '#C86B85',
+                            accentHover: '#B25770'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Quicksand', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #FFF9F5;
+            color: #4A3E3D;
+            background-image: radial-gradient(#E4D5F2 0.8px, transparent 0.8px), radial-gradient(#F4E3E6 0.8px, #FFF9F5 0.8px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        .craft-card {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(8px);
+            border: 2px solid #F4E3E6;
+        }
+        .brand-logo-img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #D8A7B1;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-3 sm:px-6 lg:px-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Encabezado -->
+        <header class="craft-card rounded-3xl p-4 sm:px-6 mb-6 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <img src="logo.jpeg" alt="SJ Amigurumis" class="brand-logo-img" onerror="this.style.display='none'">
+                <div>
+                    <h1 class="font-serif text-2xl font-bold text-brand-text leading-tight">SJ Amigurumis</h1>
+                    <p class="text-xs text-gray-500 font-semibold">Catálogo tejido a mano con amor</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="abrirCarrito()" class="relative bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-4 py-2 rounded-xl text-xs transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span>Mi Pedido</span>
+                    <span id="cart-badge" class="bg-white text-brand-accent text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
+                </button>
+                <button type="button" class="btn-secundario text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5" onclick="cerrarSesion()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+                </button>
+            </div>
+        </header>
+
+        <!-- Barra de Búsqueda, Categorías y Ordenamiento -->
+        <section class="craft-card rounded-3xl p-4 sm:p-5 mb-6 shadow-sm space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-8 relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-xs"></i>
+                    <input type="text" id="buscar-producto" oninput="aplicarFiltros()" placeholder="Buscar amigurumi por nombre o detalle..." class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                </div>
+                <div class="sm:col-span-4">
+                    <select id="ordenar-producto" onchange="aplicarFiltros()" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm font-semibold text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                        <option value="default">Orden recomendado</option>
+                        <option value="price-asc">Precio: menor a mayor</option>
+                        <option value="price-desc">Precio: mayor a menor</option>
+                        <option value="name-asc">Nombre: A - Z</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="filtros-categoria" class="flex flex-wrap items-center gap-2">
+                <button type="button" data-cat="todos" onclick="seleccionarCategoria('todos')" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-accent text-white shadow-sm transition">
+                    Todos
+                </button>
+            </div>
+        </section>
+
+        <!-- Grid de Productos -->
+        <main class="container space-y-10">
+            <div id="catalogo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- Sección de Pedidos Personalizados -->
+            <section class="contacto craft-card rounded-3xl p-6 sm:p-8 text-center shadow-sm">
+                <h2 class="font-serif text-2xl font-bold text-brand-text mb-2">¿Quieres un amigurumi o trabajo de crochet personalizado?</h2>
+                <p class="text-sm text-gray-600 mb-5 max-w-xl mx-auto">Envíame tu idea o imagen de referencia por redes sociales para cotizarlo y tejerlo a tu gusto:</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <a class="social-btn wa bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2" href="https://wa.me/5214420000000?text=Hola,%20me%20gustaria%20cotizar%20un%20amigurumi%20personalizado" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+                    </a>
+                    <a class="social-btn ig bg-gradient-to-r from-pink-500 to-purple-500 hover:opacity-95 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2" href="https://instagram.com/tu_cuenta_crochet" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-instagram text-sm"></i> Instagram
+                    </a>
+                    <a class="social-btn fb bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs transition flex items-center gap-2" href="https://facebook.com/tu_pagina_crochet" target="_blank" rel="noopener">
+                        <i class="fa-brands fa-facebook text-sm"></i> Facebook
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal Detalle del Producto -->
+    <div id="modal-detalle" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs items-center justify-center p-4" onclick="cerrarModalSiFondo(event, 'modal-detalle')">
+        <div class="craft-card rounded-3xl max-w-lg w-full p-6 shadow-xl relative space-y-4">
+            <button type="button" onclick="cerrarModal('modal-detalle')" class="absolute top-4 right-4 text-gray-400 hover:text-brand-accent text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="detalle-img" src="logo.jpeg" alt="" class="w-full h-64 object-cover rounded-2xl border border-brand-rose">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span id="detalle-cat" class="inline-block text-[11px] font-bold uppercase tracking-wider bg-brand-purple/60 text-brand-text px-2.5 py-1 rounded-full mb-1"></span>
+                    <h3 id="detalle-nombre" class="font-serif text-2xl font-bold text-brand-text"></h3>
+                </div>
+                <span id="detalle-precio" class="text-xl font-bold text-brand-accent shrink-0"></span>
+            </div>
+            <p id="detalle-desc" class="text-sm text-gray-600 leading-relaxed"></p>
+            <div class="pt-2 flex gap-3">
+                <button type="button" id="detalle-btn-agregar" class="flex-1 bg-brand-accent hover:bg-brand-accentHover text-white font-bold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-cart-plus"></i> Agregar al pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Carrito / Lista de Pedido -->
+    <div id="modal-carrito" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs items-center justify-center p-4" onclick="cerrarModalSiFondo(event, 'modal-carrito')">
+        <div class="craft-card rounded-3xl max-w-md w-full p-6 shadow-xl relative space-y-4">
+            <div class="flex items-center justify-between border-b border-brand-rose pb-3">
+                <h3 class="font-serif text-xl font-bold text-brand-text flex items-center gap-2">
+                    <i class="fa-solid fa-bag-shopping text-brand-accent"></i> Tu Pedido SJ
+                </h3>
+                <button type="button" onclick="cerrarModal('modal-carrito')" class="text-gray-400 hover:text-brand-accent text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="carrito-items" class="max-h-72 overflow-y-auto space-y-3 py-1"></div>
+
+            <div class="border-t border-brand-rose pt-3 space-y-3">
+                <div class="flex justify-between items-center text-sm font-bold">
+                    <span>Total estimado:</span>
+                    <span id="carrito-total" class="text-lg text-brand-accent">$0.00 MXN</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="vaciarCarrito()" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2.5 px-3 rounded-xl text-xs transition">
+                        Vaciar
+                    </button>
+                    <button type="button" onclick="cotizarPedidoWhatsApp()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp"></i> Cotizar pedido
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_AMIGURUMIS = 'http://localhost:8080/api/amigurumis';
+        const WHATSAPP_NUM = '5214420000000'; // Reemplaza con el número real de SJ Amigurumis
+
+        let productosCache = [];
+        let categoriaActiva = 'todos';
+        let carrito = JSON.parse(localStorage.getItem('sj_carrito') || '[]');
+
+        const obtenerImagen = (p) => p.imagenUrl || p.imagen || 'https://placehold.co/400x400/F4E3E6/4A3E3D?text=SJ+Amigurumis';
+        const obtenerId = (p, idx) => p.idAmigurumi ?? p.id ?? idx;
+
+        async function cargarCatalogo() {
+            try {
+                const res = await fetch(API_AMIGURUMIS);
+                if (!res.ok) throw new Error('Error de red');
+                productosCache = await res.json();
+            } catch (e) {
+                productosCache = [
+                    { idAmigurumi: 1, nombre: 'Osito de Crochet (Ejemplo)', categoria: 'Animales', precio: 280, descripcion: 'Tejido a mano en hilaza suave con relleno hipoalergénico.', imagenUrl: 'https://placehold.co/400x400/f3d5c0/5c3d2e?text=Osito+Amigurumi' },
+                    { idAmigurumi: 2, nombre: 'Abejita Tejida (Ejemplo)', categoria: 'Llaveros', precio: 190, descripcion: 'Ideal para mochila o llaves, ligero y detallado.', imagenUrl: 'https://placehold.co/400x400/fce38a/5c3d2e?text=Abejita+Crochet' },
+                    { idAmigurumi: 3, nombre: 'Separador Floral (Ejemplo)', categoria: 'Accesorios', precio: 95, descripcion: 'Perfecto para regalar a amantes de la lectura.', imagenUrl: 'https://placehold.co/400x400/F4E3E6/4A3E3D?text=Separador+Crochet' }
+                ];
+            }
+            construirCategorias();
+            aplicarFiltros();
+            actualizarBadgeCarrito();
+        }
+
+        function construirCategorias() {
+            const cats = ['todos', ...new Set(productosCache.map(p => (p.categoria || 'General').trim()).filter(Boolean))];
+            const cont = document.getElementById('filtros-categoria');
+            cont.innerHTML = cats.map(cat => {
+                const activa = categoriaActiva.toLowerCase() === cat.toLowerCase();
+                const label = cat === 'todos' ? 'Todos' : cat;
+                const safeCat = cat.replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="seleccionarCategoria('${safeCat}')"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${activa ? 'bg-brand-accent text-white shadow-sm' : 'bg-brand-cream hover:bg-brand-rose text-brand-text border border-brand-roseDark/40'}">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function seleccionarCategoria(cat) {
+            categoriaActiva = cat;
+            construirCategorias();
+            aplicarFiltros();
+        }
+
+        function aplicarFiltros() {
+            const texto = (document.getElementById('buscar-producto')?.value || '').toLowerCase().trim();
+            const orden = document.getElementById('ordenar-producto')?.value || 'default';
+
+            let lista = productosCache.filter(p => {
+                const catProd = (p.categoria || 'General').trim().toLowerCase();
+                const cumpleCat = categoriaActiva === 'todos' || catProd === categoriaActiva.toLowerCase();
+                const cumpleTexto = !texto ||
+                    (p.nombre || '').toLowerCase().includes(texto) ||
+                    (p.descripcion || '').toLowerCase().includes(texto) ||
+                    catProd.includes(texto);
+                return cumpleCat && cumpleTexto;
+            });
+
+            if (orden === 'price-asc') lista.sort((a, b) => Number(a.precio) - Number(b.precio));
+            if (orden === 'price-desc') lista.sort((a, b) => Number(b.precio) - Number(a.precio));
+            if (orden === 'name-asc') lista.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'));
+
+            renderizar(lista);
+        }
+
+        function renderizar(lista) {
+            const grid = document.getElementById('catalogo');
+            if (!lista.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full craft-card rounded-3xl p-8 text-center text-gray-500 text-sm">
+                        No encontramos amigurumis con ese filtro. Prueba con otra palabra o categoría.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = lista.map((p, idx) => {
+                const id = obtenerId(p, idx);
+                const img = obtenerImagen(p);
+                return `
+                    <div class="producto-card craft-card rounded-3xl p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="relative overflow-hidden rounded-2xl mb-3 cursor-pointer" onclick="verDetalle(${id})">
+                                <img src="${img}" alt="${p.nombre}" class="w-full h-56 object-cover hover:scale-105 transition duration-300" onerror="this.src='logo.jpeg'">
+                                <span class="absolute top-2.5 left-2.5 bg-white/90 text-brand-text text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
+                                    ${p.categoria || 'Hecho a mano'}
+                                </span>
+                            </div>
+                            <h3 class="font-serif text-lg font-bold text-brand-text">${p.nombre}</h3>
+                            <p class="text-xs text-gray-500 line-clamp-2 mt-1">${p.descripcion || 'Amigurumi tejido a crochet por SJ Amigurumis.'}</p>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-brand-rose/70 flex items-center justify-between gap-2">
+                            <p class="precio text-base font-bold text-brand-accent">$${Number(p.precio || 0).toFixed(2)} MXN</p>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="verDetalle(${id})" class="bg-brand-cream hover:bg-brand-rose text-brand-text font-bold px-3 py-2 rounded-xl text-xs transition" title="Ver detalle">
+                                    <i class="fa-solid fa-eye"></i>
+                                </button>
+                                <button type="button" onclick="agregarAlCarrito(${id})" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-3 py-2 rounded-xl text-xs transition flex items-center gap-1">
+                                    <i class="fa-solid fa-plus"></i> Pedir
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function verDetalle(id) {
+            const p = productosCache.find((item, idx) => obtenerId(item, idx) === id);
+            if (!p) return;
+            document.getElementById('detalle-img').src = obtenerImagen(p);
+            document.getElementById('detalle-cat').textContent = p.categoria || 'General';
+            document.getElementById('detalle-nombre').textContent = p.nombre;
+            document.getElementById('detalle-precio').textContent = `$${Number(p.precio || 0).toFixed(2)} MXN`;
+            document.getElementById('detalle-desc').textContent = p.descripcion || 'Pieza elaborada artesanalmente bajo pedido en SJ Amigurumis.';
+            document.getElementById('detalle-btn-agregar').onclick = () => {
+                agregarAlCarrito(id);
+                cerrarModal('modal-detalle');
+            };
+            abrirModal('modal-detalle');
+        }
+
+        function agregarAlCarrito(id) {
+            const p = productosCache.find((item, idx) => obtenerId(item, idx) === id);
+            if (!p) return;
+            const prodId = obtenerId(p, 0);
+            const existente = carrito.find(item => item.id === prodId);
+            if (existente) {
+                existente.cantidad += 1;
+            } else {
+                carrito.push({
+                    id: prodId,
+                    nombre: p.nombre,
+                    precio: Number(p.precio || 0),
+                    imagen: obtenerImagen(p),
+                    cantidad: 1
+                });
+            }
+            guardarCarrito();
+            abrirCarrito();
+        }
+
+        function cambiarCantidad(id, delta) {
+            const item = carrito.find(i => i.id === id);
+            if (!item) return;
+            item.cantidad += delta;
+            if (item.cantidad <= 0) {
+                carrito = carrito.filter(i => i.id !== id);
+            }
+            guardarCarrito();
+            renderCarrito();
+        }
+
+        function vaciarCarrito() {
+            carrito = [];
+            guardarCarrito();
+            renderCarrito();
+        }
+
+        function guardarCarrito() {
+            localStorage.setItem('sj_carrito', JSON.stringify(carrito));
+            actualizarBadgeCarrito();
+        }
+
+        function actualizarBadgeCarrito() {
+            const totalItems = carrito.reduce((acc, i) => acc + i.cantidad, 0);
+            document.getElementById('cart-badge').textContent = totalItems;
+        }
+
+        function abrirCarrito() {
+            renderCarrito();
+            abrirModal('modal-carrito');
+        }
+
+        function renderCarrito() {
+            const cont = document.getElementById('carrito-items');
+            if (!carrito.length) {
+                cont.innerHTML = '<p class="text-xs text-gray-400 text-center py-6">Aún no agregas amigurumis a tu pedido.</p>';
+                document.getElementById('carrito-total').textContent = '$0.00 MXN';
+                return;
+            }
+
+            cont.innerHTML = carrito.map(item => `
+                <div class="flex items-center justify-between gap-3 bg-brand-cream/70 p-2.5 rounded-2xl border border-brand-roseDark/30">
+                    <img src="${item.imagen}" alt="${item.nombre}" class="w-12 h-12 rounded-xl object-cover shrink-0" onerror="this.src='logo.jpeg'">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-brand-text truncate">${item.nombre}</p>
+                        <p class="text-[11px] font-bold text-brand-accent">$${(item.precio * item.cantidad).toFixed(2)} MXN</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="cambiarCantidad(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-white border border-gray-200 text-xs font-bold">-</button>
+                        <span class="text-xs font-bold w-4 text-center">${item.cantidad}</span>
+                        <button type="button" onclick="cambiarCantidad(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-white border border-gray-200 text-xs font-bold">+</button>
+                    </div>
+                </div>
+            `).join('');
+
+            const total = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+            document.getElementById('carrito-total').textContent = `$${total.toFixed(2)} MXN`;
+        }
+
+        function cotizarPedidoWhatsApp() {
+            if (!carrito.length) return;
+            const lineas = carrito.map(i => `• ${i.cantidad}x ${i.nombre} ($${(i.precio * i.cantidad).toFixed(2)} MXN)`).join('\n');
+            const total = carrito.reduce((acc, i) => acc + i.precio * i.cantidad, 0).toFixed(2);
+            const msg = encodeURIComponent(`Hola SJ Amigurumis! Me gustaría cotizar este pedido:\n${lineas}\nTotal estimado: $${total} MXN`);
+            window.open(`https://wa.me/${WHATSAPP_NUM}?text=${msg}`, '_blank', 'noopener');
+        }
+
+        function abrirModal(id) {
+            const el = document.getElementById(id);
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function cerrarModal(id) {
+            const el = document.getElementById(id);
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function cerrarModalSiFondo(event, id) {
+            if (event.target.id === id) cerrarModal(id);
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('usuario');
+            window.location.href = 'index.html';
+        }
+
+        cargarCatalogo();
+    </script>
+</body>
+</html>

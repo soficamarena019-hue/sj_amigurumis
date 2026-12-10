@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Administrador - SJ Amigurumis</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Quicksand -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            rose: '#F4E3E6',
+                            roseDark: '#D8A7B1',
+                            cream: '#FFF9F5',
+                            creamDark: '#F3E9E0',
+                            purple: '#E4D5F2',
+                            purpleDark: '#B197C7',
+                            text: '#4A3E3D',
+                            accent: '#C86B85',
+                            accentHover: '#B25770'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Quicksand', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #FFF9F5;
+            color: #4A3E3D;
+            background-image: radial-gradient(#E4D5F2 0.8px, transparent 0.8px), radial-gradient(#F4E3E6 0.8px, #FFF9F5 0.8px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #FFF9F5; }
+        ::-webkit-scrollbar-thumb { background: #D8A7B1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #B197C7; }
+        .craft-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 2px solid #F4E3E6;
+        }
+        .brand-logo-img {
+            width: 52px;
+            height: 52px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid #D8A7B1;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-3 sm:px-6 lg:px-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header Principal -->
+        <header class="craft-card rounded-3xl p-4 sm:px-6 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <img src="logo.jpeg" alt="SJ Amigurumis Logo" class="brand-logo-img" onerror="this.style.display='none'">
+                <div>
+                    <h1 class="font-serif text-2xl font-bold text-brand-text leading-tight">SJ Amigurumis</h1>
+                    <p class="text-xs text-gray-500 font-semibold">Panel de Administración &bull; Base de Datos Neon</p>
+                </div>
+            </div>
+
+            <!-- Pestañas de Navegación -->
+            <div class="flex items-center gap-2 bg-brand-cream p-1.5 rounded-2xl border border-brand-roseDark/40">
+                <button id="tab-btn-catalogo" onclick="switchTab('catalogo')" class="px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-accent text-white shadow-sm">
+                    <i class="fa-solid fa-store mr-1"></i> Catálogo Público
+                </button>
+                <button id="tab-btn-calculadora" onclick="switchTab('calculadora')" class="px-4 py-2 rounded-xl text-xs font-bold transition text-brand-text hover:bg-brand-rose">
+                    <i class="fa-solid fa-calculator mr-1"></i> Calculadora de Precios
+                </button>
+            </div>
+
+            <button onclick="cerrarSesion()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5">
+                <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+            </button>
+        </header>
+
+        <!-- Toast Notification Box -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 transform transition-all duration-300 translate-y-20 opacity-0 bg-brand-accent text-white px-5 py-3 rounded-2xl shadow-lg flex items-center gap-3">
+            <i class="fa-solid fa-circle-check"></i>
+            <span id="toast-message">Notificación</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 1: GESTIÓN DEL CATÁLOGO PÚBLICO (CRUD AMIGURUMIS) -->
+        <!-- ========================================================= -->
+        <section id="tab-catalogo" class="space-y-6">
+            <div class="craft-card rounded-3xl p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="font-serif text-xl font-bold text-brand-text flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-brand-accent"></i> Administrar Amigurumis del Catálogo
+                        </h2>
+                        <p class="text-xs text-gray-500">Los productos guardados aquí son los que ven los clientes con su imagen y precio.</p>
+                    </div>
+                    <button type="button" onclick="limpiarFormCatalogo()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold px-3 py-1.5 rounded-xl transition">
+                        <i class="fa-solid fa-rotate-left"></i> Limpiar
+                    </button>
+                </div>
+
+                <input type="hidden" id="cat-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nombre del Amigurumi</label>
+                        <input type="text" id="cat-nombre" placeholder="Ej. Osito de Crochet 20cm" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Precio de Venta ($ MXN)</label>
+                        <input type="number" id="cat-precio" step="0.01" placeholder="350.00" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm font-bold text-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Categoría</label>
+                        <input type="text" id="cat-categoria" placeholder="Ej. Animales, Llaveros, Personajes" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                    </div>
+
+                    <!-- Imagen local o URL + Vista previa -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Imagen (Archivo Local o URL)</label>
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <input type="file" id="cat-imagen-file" accept="image/*" class="hidden" onchange="manejarImagenLocal(event)">
+                            <button type="button" onclick="document.getElementById('cat-imagen-file').click()" class="bg-brand-purple hover:bg-brand-purpleDark text-brand-text font-bold px-3.5 py-2 rounded-xl text-xs transition flex items-center justify-center gap-1.5 shrink-0 shadow-sm">
+                                <i class="fa-solid fa-upload"></i> Subir foto
+                            </button>
+                            <input type="text" id="cat-imagen" oninput="actualizarVistaPrevia()" placeholder="Sube una foto o pega una URL (https://...)" class="flex-1 bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                        </div>
+                        <div class="mt-2 flex items-center gap-3">
+                            <img id="cat-imagen-preview" src="logo.jpeg" alt="Vista previa" class="w-14 h-14 rounded-xl object-cover border border-brand-roseDark/50 bg-white" onerror="this.src='logo.jpeg'">
+                            <span id="cat-imagen-info" class="text-[11px] text-gray-500">Vista previa de la imagen</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Descripción breve</label>
+                        <input type="text" id="cat-descripcion" placeholder="Tejido en hilaza 100% algodón" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                    </div>
+                </div>
+
+                <div class="mt-4 flex justify-end">
+                    <button type="button" onclick="guardarAmigurumi()" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-5 py-2.5 rounded-xl text-sm transition shadow-sm flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar en Catálogo (Neon)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabla de Amigurumis -->
+            <div class="craft-card rounded-3xl p-6 shadow-sm overflow-x-auto">
+                <h3 class="font-serif text-lg font-bold text-brand-text mb-4">Productos Publicados</h3>
+                <table class="w-full text-left border-collapse text-sm">
+                    <thead>
+                        <tr class="border-b-2 border-brand-rose text-xs uppercase text-gray-500">
+                            <th class="py-3 px-3">Imagen</th>
+                            <th class="py-3 px-3">Nombre</th>
+                            <th class="py-3 px-3">Categoría</th>
+                            <th class="py-3 px-3">Precio</th>
+                            <th class="py-3 px-3 text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-amigurumis" class="divide-y divide-brand-rose/50">
+                        <tr><td colspan="5" class="py-6 text-center text-gray-400">Cargando catálogo desde Neon...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PESTAÑA 2: CALCULADORA DE PRECIOS Y COSTOS (CON NEON BD)  -->
+        <!-- ========================================================= -->
+        <section id="tab-calculadora" class="hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+                <!-- Columna Izquierda: Inputs -->
+                <div class="lg:col-span-7 space-y-6">
+
+                    <!-- Info Amigurumi / General -->
+                    <div class="craft-card rounded-3xl p-5 sm:p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-serif text-xl font-bold text-brand-text flex items-center gap-2">
+                                <i class="fa-solid fa-heart text-brand-accent"></i> Proyecto Amigurumi
+                            </h2>
+                            <button type="button" onclick="clearAll()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 font-semibold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Nuevo
+                            </button>
+                        </div>
+
+                        <input type="hidden" id="calc-id">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Nombre del Modelo</label>
+                                <input type="text" id="project-name" placeholder="Ej. Oso Peluche 20cm" value="Mi Nuevo Amigurumi" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1">Plantillas Rápidas</label>
+                                <select id="preset-selector" onchange="loadPreset(this.value)" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark transition">
+                                    <option value="">-- Cargar ejemplo predefinido --</option>
+                                    <option value="small">Amigurumi Pequeño (Llavero)</option>
+                                    <option value="medium">Amigurumi Mediano (20cm)</option>
+                                    <option value="large">Amigurumi Grande/Detallado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Módulo 1: Materiales -->
+                    <div class="craft-card rounded-3xl p-5 sm:p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h2 class="font-serif text-xl font-bold text-brand-text flex items-center gap-2">
+                                    <i class="fa-solid fa-boxes-packing text-brand-purpleDark"></i> Materiales
+                                </h2>
+                                <p class="text-xs text-gray-500">Agrega estambres, rellenos, accesorios y empaque.</p>
+                            </div>
+                            <button type="button" onclick="addMaterialRow()" class="bg-brand-purple hover:bg-brand-purpleDark text-brand-text font-bold text-xs px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-plus"></i> Agregar Material
+                            </button>
+                        </div>
+
+                        <div id="materials-container" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Módulo 2 & 3: Mano de Obra y Ganancia -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="craft-card rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h2 class="font-serif text-lg font-bold text-brand-text mb-1 flex items-center gap-2">
+                                    <i class="fa-solid fa-clock text-brand-accent"></i> Tiempo y Trabajo
+                                </h2>
+                                <p class="text-xs text-gray-500 mb-3">Horas dedicadas al tejido y cosido.</p>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-600 mb-1">Tiempo de tejido (Horas)</label>
+                                        <div class="relative">
+                                            <input type="number" id="work-hours" min="0" step="0.25" value="3.5" oninput="calculateTotal()" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl pl-3.5 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-purpleDark transition">
+                                            <span class="absolute right-3 top-2 text-xs text-gray-400 font-semibold">hrs</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-600 mb-1">Costo por hora ($)</label>
+                                        <div class="relative">
+                                            <input type="number" id="hourly-rate" min="0" step="1" value="50" oninput="calculateTotal()" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl pl-7 pr-3 py-2 text-sm font-semibold text-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-purpleDark transition">
+                                            <span class="absolute left-3 top-2 text-xs text-gray-400">$</span>
+                                        </div>
+                                        <p class="text-[10px] text-gray-400 mt-1">*Tarifa estándar sugerida: $50/hr</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="craft-card rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h2 class="font-serif text-lg font-bold text-brand-text mb-1 flex items-center gap-2">
+                                    <i class="fa-solid fa-chart-line text-brand-purpleDark"></i> Margen de Ganancia
+                                </h2>
+                                <p class="text-xs text-gray-500 mb-3">Porcentaje de beneficio neto sobre el costo.</p>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-600 mb-1">Porcentaje deseado (%)</label>
+                                        <div class="relative">
+                                            <input type="number" id="profit-margin" min="0" max="500" step="5" value="40" oninput="calculateTotal()" class="w-full bg-brand-cream border border-brand-roseDark/50 rounded-xl pl-3 pr-8 py-2 text-sm font-semibold text-brand-purpleDark focus:outline-none focus:ring-2 focus:ring-brand-purpleDark transition">
+                                            <span class="absolute right-3 top-2 text-xs text-gray-400">%</span>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-600 mb-1">Acceso Rápido %</label>
+                                        <div class="grid grid-cols-4 gap-1">
+                                            <button type="button" onclick="setProfitMargin(20)" class="bg-brand-cream hover:bg-brand-rose border border-brand-roseDark/40 text-xs py-1.5 rounded-lg font-semibold transition">20%</button>
+                                            <button type="button" onclick="setProfitMargin(35)" class="bg-brand-cream hover:bg-brand-rose border border-brand-roseDark/40 text-xs py-1.5 rounded-lg font-semibold transition">35%</button>
+                                            <button type="button" onclick="setProfitMargin(50)" class="bg-brand-cream hover:bg-brand-rose border border-brand-roseDark/40 text-xs py-1.5 rounded-lg font-semibold transition">50%</button>
+                                            <button type="button" onclick="setProfitMargin(75)" class="bg-brand-cream hover:bg-brand-rose border border-brand-roseDark/40 text-xs py-1.5 rounded-lg font-semibold transition">75%</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Resumen -->
+                <div class="lg:col-span-5">
+                    <div class="sticky top-6 craft-card rounded-3xl p-6 shadow-md border-2 border-brand-roseDark">
+                        <h2 class="font-serif text-2xl font-bold text-brand-text mb-1 flex items-center justify-between">
+                            <span>Resumen de Precio</span>
+                            <i class="fa-solid fa-receipt text-brand-accent"></i>
+                        </h2>
+                        <p class="text-xs text-gray-500 mb-6">Desglose transparente del proyecto SJ Amigurumis</p>
+
+                        <div class="bg-gradient-to-br from-brand-rose to-brand-purple p-5 rounded-2xl mb-6 text-center shadow-inner relative overflow-hidden">
+                            <div class="absolute top-2 right-3 text-brand-roseDark opacity-30 text-6xl font-serif">SJ</div>
+                            <span class="text-xs uppercase font-bold tracking-widest text-brand-accent">Precio de Venta Sugerido</span>
+                            <div class="text-4xl sm:text-5xl font-bold text-brand-text mt-1" id="res-final-price">$0.00</div>
+                            <p class="text-[11px] text-gray-600 mt-2 font-medium">Recomendado para cliente final</p>
+                        </div>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                <span class="text-gray-600 flex items-center gap-2"><i class="fa-solid fa-cubes text-gray-400 w-4"></i> Costo de Materiales</span>
+                                <span class="font-bold text-gray-700" id="res-materials-cost">$0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                <span class="text-gray-600 flex items-center gap-2"><i class="fa-solid fa-user-clock text-gray-400 w-4"></i> Mano de Obra (<span id="res-hours-label">0</span> hrs)</span>
+                                <span class="font-bold text-gray-700" id="res-labor-cost">$0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 bg-brand-cream/80 px-3 rounded-xl">
+                                <span class="font-bold text-brand-text">Subtotal Producción</span>
+                                <span class="font-bold text-brand-text" id="res-subtotal">$0.00</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-100">
+                                <span class="text-gray-600 flex items-center gap-2"><i class="fa-solid fa-piggy-bank text-brand-accent w-4"></i> Ganancia Neta (<span id="res-profit-percent">0</span>%)</span>
+                                <span class="font-bold text-brand-accent" id="res-profit-amount">+$0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <div class="flex justify-between text-xs font-bold text-gray-500 mb-1">
+                                <span>Distribución del precio</span>
+                            </div>
+                            <div class="h-3 w-full bg-gray-100 rounded-full overflow-hidden flex">
+                                <div id="bar-materials" class="bg-brand-roseDark transition-all duration-500" style="width: 33%"></div>
+                                <div id="bar-labor" class="bg-brand-purpleDark transition-all duration-500" style="width: 33%"></div>
+                                <div id="bar-profit" class="bg-brand-accent transition-all duration-500" style="width: 34%"></div>
+                            </div>
+                            <div class="flex text-[10px] justify-between text-gray-400 mt-1 font-semibold">
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-brand-roseDark inline-block"></span> Mat.</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-brand-purpleDark inline-block"></span> M. Obra</span>
+                                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-brand-accent inline-block"></span> Ganancia</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 grid grid-cols-2 gap-3">
+                            <button type="button" onclick="saveCurrentConfig()" class="bg-brand-cream hover:bg-brand-creamDark border border-brand-roseDark/50 text-brand-text font-bold py-2.5 px-3 rounded-xl transition text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-cloud-arrow-up text-brand-accent"></i> Guardar en Neon
+                            </button>
+                            <button type="button" onclick="copySummaryText()" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold py-2.5 px-3 rounded-xl transition text-xs flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-copy"></i> Copiar Resumen
+                            </button>
+                            <button type="button" onclick="enviarAlCatalogo()" class="col-span-2 bg-brand-purple hover:bg-brand-purpleDark text-brand-text font-bold py-2.5 px-3 rounded-xl transition text-xs flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Usar este precio en el Catálogo Público
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN BASE DE DATOS EN LA NUBE (NEON): PROYECTOS GUARDADOS -->
+            <div class="mt-10 craft-card rounded-3xl p-6 shadow-md border-2 border-brand-purple/60">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="font-serif text-2xl font-bold text-brand-text flex items-center gap-2">
+                            <i class="fa-solid fa-database text-brand-purpleDark"></i> Historial de Cálculos en Neon
+                        </h2>
+                        <p class="text-xs text-gray-500">Almacenados en PostgreSQL en la nube a través del backend Java</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="file" id="import-json-file" accept=".json,application/json" class="hidden" onchange="importarJsonCalculos(event)">
+                        <button type="button" onclick="document.getElementById('import-json-file').click()" class="bg-brand-accent hover:bg-brand-accentHover text-white font-bold px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5 shadow-sm">
+                            <i class="fa-solid fa-file-import"></i> Importar .json a Neon
+                        </button>
+                        <button type="button" onclick="fetchSavedProjects()" class="bg-brand-cream hover:bg-brand-creamDark border border-brand-roseDark/40 text-brand-text font-bold px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-arrows-rotate text-brand-purpleDark"></i> Sincronizar
+                        </button>
+                        <button type="button" onclick="exportDatabase()" class="bg-brand-cream hover:bg-brand-creamDark border border-brand-roseDark/40 text-brand-text font-bold px-3 py-1.5 rounded-xl text-xs transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-export text-brand-accent"></i> Respaldo JSON
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros y Buscador -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-6 bg-brand-cream/50 p-3.5 rounded-2xl border border-brand-roseDark/30">
+                    <div class="sm:col-span-7 relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-gray-400 text-xs"></i>
+                        <input type="text" id="search-input" oninput="renderSavedProjects()" placeholder="Buscar cálculo por nombre..." class="w-full bg-white border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-purpleDark">
+                    </div>
+                    <div class="sm:col-span-5">
+                        <select id="sort-selector" onchange="renderSavedProjects()" class="w-full bg-white border border-gray-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-brand-purpleDark font-medium text-gray-700">
+                            <option value="newest">Más recientes primero</option>
+                            <option value="oldest">Más antiguos primero</option>
+                            <option value="price-high">Mayor precio primero</option>
+                            <option value="price-low">Menor precio primero</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="saved-projects-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <footer class="mt-12 text-center text-xs text-gray-500 font-medium pb-4">
+            <p>Derechos reservados <span class="font-bold text-brand-accent">SJ Amigurumis</span> &bull; Hecho a mano con ❤️</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_AMIGURUMIS = 'http://localhost:8080/api/amigurumis';
+        const API_CALCULOS   = 'http://localhost:8080/api/calculos';
+        const user = JSON.parse(localStorage.getItem('usuario'));
+
+        // Descomentar cuando el backend de login ya esté corriendo:
+        // if (!user || user.rol !== 'ADMIN') window.location.href = 'index.html';
+
+        const authHeaders = () => ({
+            'Content-Type': 'application/json',
+            'X-Rol': user ? user.rol : 'ADMIN'
+        });
+
+        let amigurumisCache = [];
+        let calculosCache = [];
+        let materialIdCounter = 0;
+        let ultimoResumen = { materialsCost: 0, laborCost: 0, subtotal: 0, profitAmount: 0, finalPrice: 0 };
+
+        const presets = {
+            small: {
+                name: 'Llavero Amigurumi (Pequeño)', hours: 1.5, profit: 40,
+                materials: [
+                    { name: 'Estambre Hilaza Algodón', packagePrice: 85, packageWeight: 100, usedAmount: 20 },
+                    { name: 'Relleno / Delcrón', packagePrice: 120, packageWeight: 1000, usedAmount: 15 },
+                    { name: 'Ojos de Seguridad y Argolla Llavero', packagePrice: 50, packageWeight: 10, usedAmount: 1 }
+                ]
+            },
+            medium: {
+                name: 'Amigurumi Mediano (20cm)', hours: 4.5, profit: 40,
+                materials: [
+                    { name: 'Estambre Chenille / Terciopelo', packagePrice: 95, packageWeight: 100, usedAmount: 85 },
+                    { name: 'Relleno Siliconado Premium', packagePrice: 120, packageWeight: 1000, usedAmount: 60 },
+                    { name: 'Ojos de Seguridad 12mm (Par)', packagePrice: 40, packageWeight: 10, usedAmount: 1 },
+                    { name: 'Detalles Bordado y Listón', packagePrice: 30, packageWeight: 1, usedAmount: 1 }
+                ]
+            },
+            large: {
+                name: 'Muñeco Grande / Complejo', hours: 9, profit: 50,
+                materials: [
+                    { name: 'Estambre Principal (2 Madejas)', packagePrice: 170, packageWeight: 200, usedAmount: 180 },
+                    { name: 'Estambre Colores Secundarios', packagePrice: 85, packageWeight: 100, usedAmount: 40 },
+                    { name: 'Relleno Siliconado', packagePrice: 120, packageWeight: 1000, usedAmount: 200 },
+                    { name: 'Accesorios / Alambre de Esqueleto', packagePrice: 60, packageWeight: 1, usedAmount: 1 },
+                    { name: 'Empaque y Tarjeta de Regalo', packagePrice: 25, packageWeight: 1, usedAmount: 1 }
+                ]
+            }
+        };
+
+        window.onload = function () {
+            listarAmigurumis();
+            loadPreset('medium');
+            fetchSavedProjects();
+            actualizarVistaPrevia();
+        };
+
+        // ================= NAVEGACIÓN DE PESTAÑAS =================
+        function switchTab(tab) {
+            const isCat = tab === 'catalogo';
+            document.getElementById('tab-catalogo').classList.toggle('hidden', !isCat);
+            document.getElementById('tab-calculadora').classList.toggle('hidden', isCat);
+
+            const btnCat = document.getElementById('tab-btn-catalogo');
+            const btnCalc = document.getElementById('tab-btn-calculadora');
+
+            btnCat.className = isCat
+                ? 'px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-accent text-white shadow-sm'
+                : 'px-4 py-2 rounded-xl text-xs font-bold transition text-brand-text hover:bg-brand-rose';
+
+            btnCalc.className = !isCat
+                ? 'px-4 py-2 rounded-xl text-xs font-bold transition bg-brand-accent text-white shadow-sm'
+                : 'px-4 py-2 rounded-xl text-xs font-bold transition text-brand-text hover:bg-brand-rose';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2800);
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('usuario');
+            window.location.href = 'index.html';
+        }
+
+        // ================= IMÁGENES LOCALES (BASE64 COMPRIMIDO) =================
+        function manejarImagenLocal(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith('image/')) {
+                showToast('Selecciona un archivo de imagen válido');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxSize = 800;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxSize || height > maxSize) {
+                        if (width > height) {
+                            height = Math.round((height * maxSize) / width);
+                            width = maxSize;
+                        } else {
+                            width = Math.round((width * maxSize) / height);
+                            height = maxSize;
+                        }
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const base64 = canvas.toDataURL('image/jpeg', 0.8);
+                    document.getElementById('cat-imagen').value = base64;
+                    actualizarVistaPrevia(`Imagen local cargada: ${file.name}`);
+                    showToast('Imagen local lista para guardar');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function actualizarVistaPrevia(customMsg = '') {
+            const val = document.getElementById('cat-imagen').value.trim();
+            const preview = document.getElementById('cat-imagen-preview');
+            const info = document.getElementById('cat-imagen-info');
+
+            if (!val) {
+                preview.src = 'logo.jpeg';
+                info.textContent = 'Vista previa de la imagen';
+                return;
+            }
+
+            preview.src = val;
+            if (customMsg) {
+                info.textContent = customMsg;
+            } else if (val.startsWith('data:image/')) {
+                const kb = Math.round((val.length * 3) / 4 / 1024);
+                info.textContent = `Imagen local en Base64 (~${kb} KB)`;
+            } else {
+                info.textContent = 'Imagen por URL externa';
+            }
+        }
+
+        // ================= PESTAÑA 1: CATÁLOGO CRUD =================
+        async function listarAmigurumis() {
+            const tbody = document.getElementById('tabla-amigurumis');
+            try {
+                const res = await fetch(API_AMIGURUMIS);
+                amigurumisCache = await res.json();
+                if (!amigurumisCache.length) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-400">No hay amigurumis registrados aún.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = amigurumisCache.map(a => {
+                    const itemId = a.idAmigurumi ?? a.id;
+                    const imgSrc = a.imagenUrl || a.imagen || 'logo.jpeg';
+                    return `
+                        <tr class="hover:bg-brand-cream/60">
+                            <td class="py-3 px-3"><img src="${imgSrc}" alt="${a.nombre}" class="w-12 h-12 rounded-xl object-cover border border-brand-rose" onerror="this.src='logo.jpeg'"></td>
+                            <td class="py-3 px-3 font-bold">${a.nombre}</td>
+                            <td class="py-3 px-3 text-gray-600">${a.categoria || 'General'}</td>
+                            <td class="py-3 px-3 font-bold text-brand-accent">$${Number(a.precio).toFixed(2)}</td>
+                            <td class="py-3 px-3 text-right space-x-2">
+                                <button type="button" onclick="editarAmigurumi(${itemId})" class="text-xs bg-brand-purple hover:bg-brand-purpleDark px-3 py-1.5 rounded-lg font-bold">Editar</button>
+                                <button type="button" onclick="eliminarAmigurumi(${itemId})" class="text-xs bg-red-100 hover:bg-red-200 text-red-600 px-3 py-1.5 rounded-lg font-bold">Eliminar</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            } catch (e) {
+                tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-gray-400">Esperando conexión con el backend (puerto 8080)...</td></tr>';
+            }
+        }
+
+        async function guardarAmigurumi() {
+            const id = document.getElementById('cat-id').value;
+            const imagenVal = document.getElementById('cat-imagen').value.trim();
+            const payload = {
+                nombre: document.getElementById('cat-nombre').value.trim(),
+                descripcion: document.getElementById('cat-descripcion').value.trim(),
+                precio: parseFloat(document.getElementById('cat-precio').value),
+                imagenUrl: imagenVal,
+                imagen: imagenVal,
+                categoria: document.getElementById('cat-categoria').value.trim()
+            };
+            if (!payload.nombre || isNaN(payload.precio)) return showToast('Completa al menos nombre y precio');
+
+            try {
+                const res = await fetch(id ? `${API_AMIGURUMIS}/${id}` : API_AMIGURUMIS, {
+                    method: id ? 'PUT' : 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    showToast(id ? 'Amigurumi actualizado en Neon' : 'Amigurumi guardado en Neon');
+                    limpiarFormCatalogo();
+                    listarAmigurumis();
+                } else {
+                    showToast('Error al guardar (verifica rol ADMIN o tamaño de imagen)');
+                }
+            } catch (e) {
+                showToast('Backend no iniciado todavía');
+            }
+        }
+
+        function editarAmigurumi(id) {
+            const a = amigurumisCache.find(item => (item.idAmigurumi ?? item.id) === id);
+            if (!a) return;
+            document.getElementById('cat-id').value = a.idAmigurumi ?? a.id;
+            document.getElementById('cat-nombre').value = a.nombre;
+            document.getElementById('cat-descripcion').value = a.descripcion || '';
+            document.getElementById('cat-precio').value = a.precio;
+            document.getElementById('cat-imagen').value = a.imagenUrl || a.imagen || '';
+            document.getElementById('cat-categoria').value = a.categoria || '';
+            actualizarVistaPrevia();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        async function eliminarAmigurumi(id) {
+            if (!confirm('¿Eliminar este amigurumi de la base de datos?')) return;
+            try {
+                const res = await fetch(`${API_AMIGURUMIS}/${id}`, { method: 'DELETE', headers: authHeaders() });
+                if (res.ok) {
+                    showToast('Amigurumi eliminado');
+                    listarAmigurumis();
+                }
+            } catch (e) {
+                showToast('Backend no iniciado');
+            }
+        }
+
+        function limpiarFormCatalogo() {
+            ['cat-id', 'cat-nombre', 'cat-descripcion', 'cat-precio', 'cat-imagen', 'cat-categoria', 'cat-imagen-file']
+                .forEach(id => document.getElementById(id).value = '');
+            actualizarVistaPrevia();
+        }
+
+        // ================= PESTAÑA 2: CALCULADORA =================
+        function addMaterialRow(data = { name: '', packagePrice: 0, packageWeight: 100, usedAmount: 0 }) {
+            materialIdCounter++;
+            const container = document.getElementById('materials-container');
+            const row = document.createElement('div');
+            row.className = 'material-row bg-brand-cream/60 border border-brand-roseDark/30 rounded-2xl p-3.5 transition hover:border-brand-roseDark';
+            row.id = `material-row-${materialIdCounter}`;
+
+            row.innerHTML = `
+                <div class="grid grid-cols-12 gap-2.5 items-center">
+                    <div class="col-span-12 sm:col-span-4">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase sm:hidden mb-0.5">Material</label>
+                        <input type="text" placeholder="Ej. Estambre rosa" value="${data.name || ''}" oninput="calculateTotal()"
+                            class="mat-name w-full bg-white border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-1 focus:ring-brand-purpleDark">
+                    </div>
+                    <div class="col-span-4 sm:col-span-2">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Precio Pqte</label>
+                        <div class="relative">
+                            <span class="absolute left-2 top-1.5 text-xs text-gray-400">$</span>
+                            <input type="number" min="0" step="0.5" placeholder="85" value="${data.packagePrice || ''}" oninput="calculateTotal()"
+                                class="mat-pkg-price w-full bg-white border border-gray-200 rounded-xl pl-5 pr-2 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand-purpleDark">
+                        </div>
+                    </div>
+                    <div class="col-span-4 sm:col-span-2">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Peso Pqte(g)</label>
+                        <input type="number" min="1" step="1" placeholder="100" value="${data.packageWeight || ''}" oninput="calculateTotal()"
+                            class="mat-pkg-weight w-full bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand-purpleDark">
+                    </div>
+                    <div class="col-span-4 sm:col-span-2">
+                        <label class="block text-[10px] font-bold text-gray-500 uppercase mb-0.5">Usado(g/uds)</label>
+                        <input type="number" min="0" step="0.5" placeholder="30" value="${data.usedAmount || ''}" oninput="calculateTotal()"
+                            class="mat-used w-full bg-white border border-gray-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-purpleDark">
+                    </div>
+                    <div class="col-span-12 sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 mt-2 sm:mt-0 pt-2 sm:pt-0 border-t sm:border-0 border-gray-200">
+                        <div class="text-left sm:text-right">
+                            <span class="block text-[9px] text-gray-400 font-bold uppercase">Costo Real</span>
+                            <span class="mat-cost-calculated text-xs font-bold text-brand-text">$0.00</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="duplicateMaterialRow(${materialIdCounter})" title="Duplicar" class="text-gray-400 hover:text-brand-purpleDark p-1 rounded transition"><i class="fa-regular fa-copy text-xs"></i></button>
+                            <button type="button" onclick="removeMaterialRow(${materialIdCounter})" title="Eliminar" class="text-gray-400 hover:text-red-400 p-1 rounded transition"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(row);
+            calculateTotal();
+        }
+
+        function duplicateMaterialRow(id) {
+            const row = document.getElementById(`material-row-${id}`);
+            if (!row) return;
+            addMaterialRow({
+                name: row.querySelector('.mat-name').value + ' (Copia)',
+                packagePrice: parseFloat(row.querySelector('.mat-pkg-price').value) || 0,
+                packageWeight: parseFloat(row.querySelector('.mat-pkg-weight').value) || 100,
+                usedAmount: parseFloat(row.querySelector('.mat-used').value) || 0
+            });
+            showToast('Material duplicado');
+        }
+
+        function removeMaterialRow(id) {
+            const row = document.getElementById(`material-row-${id}`);
+            if (row) { row.remove(); calculateTotal(); }
+        }
+
+        function setProfitMargin(val) {
+            document.getElementById('profit-margin').value = val;
+            calculateTotal();
+        }
+
+        function loadPreset(key) {
+            if (!presets[key]) return;
+            const p = presets[key];
+            document.getElementById('calc-id').value = '';
+            document.getElementById('project-name').value = p.name;
+            document.getElementById('work-hours').value = p.hours;
+            document.getElementById('profit-margin').value = p.profit;
+            document.getElementById('materials-container').innerHTML = '';
+            p.materials.forEach(m => addMaterialRow(m));
+            calculateTotal();
+        }
+
+        function clearAll() {
+            document.getElementById('calc-id').value = '';
+            document.getElementById('project-name').value = '';
+            document.getElementById('preset-selector').value = '';
+            document.getElementById('work-hours').value = 1;
+            document.getElementById('hourly-rate').value = 50;
+            document.getElementById('profit-margin').value = 40;
+            document.getElementById('materials-container').innerHTML = '';
+            addMaterialRow();
+            calculateTotal();
+            showToast('Formulario listo para un nuevo cálculo');
+        }
+
+        function collectMaterials() {
+            return Array.from(document.querySelectorAll('.material-row')).map(row => ({
+                name: row.querySelector('.mat-name').value.trim(),
+                packagePrice: parseFloat(row.querySelector('.mat-pkg-price').value) || 0,
+                packageWeight: parseFloat(row.querySelector('.mat-pkg-weight').value) || 1,
+                usedAmount: parseFloat(row.querySelector('.mat-used').value) || 0
+            }));
+        }
+
+        function calculateTotal() {
+            let totalMaterialsCost = 0;
+            document.querySelectorAll('.material-row').forEach(row => {
+                const price = parseFloat(row.querySelector('.mat-pkg-price').value) || 0;
+                const weight = parseFloat(row.querySelector('.mat-pkg-weight').value) || 1;
+                const used = parseFloat(row.querySelector('.mat-used').value) || 0;
+                const cost = (price / Math.max(weight, 0.001)) * used;
+                totalMaterialsCost += cost;
+                row.querySelector('.mat-cost-calculated').innerText = '$' + cost.toFixed(2);
+            });
+
+            const hours = parseFloat(document.getElementById('work-hours').value) || 0;
+            const rate = parseFloat(document.getElementById('hourly-rate').value) || 0;
+            const laborCost = hours * rate;
+            const subtotal = totalMaterialsCost + laborCost;
+            const profitPercent = parseFloat(document.getElementById('profit-margin').value) || 0;
+            const profitAmount = subtotal * (profitPercent / 100);
+            const finalPrice = subtotal + profitAmount;
+
+            ultimoResumen = { materialsCost: totalMaterialsCost, laborCost, subtotal, profitAmount, finalPrice };
+
+            document.getElementById('res-materials-cost').innerText = '$' + totalMaterialsCost.toFixed(2);
+            document.getElementById('res-hours-label').innerText = hours;
+            document.getElementById('res-labor-cost').innerText = '$' + laborCost.toFixed(2);
+            document.getElementById('res-subtotal').innerText = '$' + subtotal.toFixed(2);
+            document.getElementById('res-profit-percent').innerText = profitPercent;
+            document.getElementById('res-profit-amount').innerText = '+$' + profitAmount.toFixed(2);
+            document.getElementById('res-final-price').innerText = '$' + finalPrice.toFixed(2);
+
+            const totalSafe = finalPrice > 0 ? finalPrice : 1;
+            document.getElementById('bar-materials').style.width = ((totalMaterialsCost / totalSafe) * 100) + '%';
+            document.getElementById('bar-labor').style.width = ((laborCost / totalSafe) * 100) + '%';
+            document.getElementById('bar-profit').style.width = ((profitAmount / totalSafe) * 100) + '%';
+        }
+
+        function enviarAlCatalogo() {
+            const nombre = document.getElementById('project-name').value.trim();
+            document.getElementById('cat-nombre').value = nombre;
+            document.getElementById('cat-precio').value = ultimoResumen.finalPrice.toFixed(2);
+            switchTab('catalogo');
+            showToast('Nombre y precio enviados al formulario del Catálogo');
+        }
+
+        function copySummaryText() {
+            const name = document.getElementById('project-name').value || 'Amigurumi';
+            const text = `SJ Amigurumis - ${name}\nMateriales: $${ultimoResumen.materialsCost.toFixed(2)}\nMano de obra: $${ultimoResumen.laborCost.toFixed(2)}\nGanancia: $${ultimoResumen.profitAmount.toFixed(2)}\nPrecio Sugerido: $${ultimoResumen.finalPrice.toFixed(2)} MXN`;
+            navigator.clipboard.writeText(text);
+            showToast('Resumen copiado al portapapeles');
+        }
+
+        // ================= PERSISTENCIA EN NEON (CALCULADORA CRUD) =================
+        async function fetchSavedProjects() {
+            const container = document.getElementById('saved-projects-list');
+            try {
+                const res = await fetch(API_CALCULOS, { headers: authHeaders() });
+                calculosCache = await res.json();
+                renderSavedProjects();
+            } catch (e) {
+                container.innerHTML = '<p class="col-span-full text-center text-xs text-gray-400 py-6">Esperando conexión con el backend para cargar tus cálculos desde Neon...</p>';
+            }
+        }
+
+        async function saveCurrentConfig() {
+            const id = document.getElementById('calc-id').value;
+            const nombre = document.getElementById('project-name').value.trim();
+            if (!nombre) return showToast('Escribe un nombre para el modelo');
+
+            const payload = {
+                nombreProyecto: nombre,
+                horasTrabajo: parseFloat(document.getElementById('work-hours').value) || 0,
+                costoHora: parseFloat(document.getElementById('hourly-rate').value) || 0,
+                margenGanancia: parseFloat(document.getElementById('profit-margin').value) || 0,
+                costoMateriales: Number(ultimoResumen.materialsCost.toFixed(2)),
+                precioFinal: Number(ultimoResumen.finalPrice.toFixed(2)),
+                materialesJson: JSON.stringify(collectMaterials())
+            };
+
+            try {
+                const res = await fetch(id ? `${API_CALCULOS}/${id}` : API_CALCULOS, {
+                    method: id ? 'PUT' : 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    showToast(id ? 'Cálculo actualizado en Neon' : 'Cálculo guardado en Neon');
+                    document.getElementById('calc-id').value = '';
+                    fetchSavedProjects();
+                } else {
+                    showToast('Error al guardar en Neon');
+                }
+            } catch (e) {
+                showToast('Backend no iniciado todavía');
+            }
+        }
+
+        function renderSavedProjects() {
+            const container = document.getElementById('saved-projects-list');
+            const query = (document.getElementById('search-input').value || '').toLowerCase();
+            const sort = document.getElementById('sort-selector').value;
+
+            let list = calculosCache.filter(c => (c.nombreProyecto || '').toLowerCase().includes(query));
+
+            if (sort === 'newest') list.sort((a, b) => (b.idCalculo ?? b.id ?? 0) - (a.idCalculo ?? a.id ?? 0));
+            if (sort === 'oldest') list.sort((a, b) => (a.idCalculo ?? a.id ?? 0) - (b.idCalculo ?? b.id ?? 0));
+            if (sort === 'price-high') list.sort((a, b) => b.precioFinal - a.precioFinal);
+            if (sort === 'price-low') list.sort((a, b) => a.precioFinal - b.precioFinal);
+
+            if (!list.length) {
+                container.innerHTML = '<p class="col-span-full text-center text-xs text-gray-400 py-6">No hay cálculos guardados en Neon aún.</p>';
+                return;
+            }
+
+            container.innerHTML = list.map(c => {
+                const calcId = c.idCalculo ?? c.id;
+                return `
+                    <div class="bg-brand-cream/70 border border-brand-roseDark/40 rounded-2xl p-4 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-bold text-brand-text text-sm">${c.nombreProyecto}</h3>
+                                <span class="font-bold text-brand-accent text-sm">$${Number(c.precioFinal).toFixed(2)}</span>
+                            </div>
+                            <p class="text-[11px] text-gray-500 mt-1">
+                                ${c.horasTrabajo} hrs &bull; Margen ${c.margenGanancia}% &bull; Mat: $${Number(c.costoMateriales).toFixed(2)}
+                            </p>
+                        </div>
+                        <div class="flex justify-end gap-2 mt-4 pt-2 border-t border-brand-roseDark/20">
+                            <button type="button" onclick="cargarCalculo(${calcId})" class="text-xs bg-white hover:bg-brand-purple border border-brand-roseDark/30 px-2.5 py-1 rounded-lg font-bold">Cargar</button>
+                            <button type="button" onclick="eliminarCalculo(${calcId})" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1 rounded-lg font-bold">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function cargarCalculo(id) {
+            const c = calculosCache.find(item => (item.idCalculo ?? item.id) === id);
+            if (!c) return;
+            document.getElementById('calc-id').value = c.idCalculo ?? c.id;
+            document.getElementById('project-name').value = c.nombreProyecto;
+            document.getElementById('work-hours').value = c.horasTrabajo;
+            document.getElementById('hourly-rate').value = c.costoHora;
+            document.getElementById('profit-margin').value = c.margenGanancia;
+            document.getElementById('materials-container').innerHTML = '';
+
+            try {
+                const mats = JSON.parse(c.materialesJson || '[]');
+                mats.forEach(m => addMaterialRow(m));
+            } catch (e) {
+                addMaterialRow();
+            }
+            calculateTotal();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Cálculo cargado para edición');
+        }
+
+        async function eliminarCalculo(id) {
+            if (!confirm('¿Eliminar este cálculo de Neon?')) return;
+            try {
+                const res = await fetch(`${API_CALCULOS}/${id}`, { method: 'DELETE', headers: authHeaders() });
+                if (res.ok) {
+                    showToast('Cálculo eliminado de Neon');
+                    fetchSavedProjects();
+                }
+            } catch (e) {
+                showToast('Backend no iniciado');
+            }
+        }
+
+        function exportDatabase() {
+            if (!calculosCache || calculosCache.length === 0) {
+                showToast('No hay cálculos cargados para exportar.');
+                return;
+            }
+            const blob = new Blob([JSON.stringify(calculosCache, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'respaldo_calculos_sj_amigurumis.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado.');
+        }
+
+        async function importarJsonCalculos(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const texto = await file.text();
+                let parsed;
+                try {
+                    parsed = JSON.parse(texto);
+                } catch {
+                    throw new Error('El archivo seleccionado no es un JSON válido.');
+                }
+
+                const rawList = Array.isArray(parsed)
+                    ? parsed
+                    : Array.isArray(parsed?.calculos)
+                        ? parsed.calculos
+                        : parsed && typeof parsed === 'object'
+                            ? [parsed]
+                            : [];
+
+                if (rawList.length === 0) {
+                    showToast('El archivo .json no contiene cálculos.');
+                    return;
+                }
+
+                const calculosNormalizados = rawList.map((item) => {
+                    const nombreProyecto = item.nombreProyecto ?? item.name ?? 'Proyecto importado';
+                    const horasTrabajo = Number(item.horasTrabajo ?? item.hours ?? 0) || 0;
+                    const costoHora = Number(item.costoHora ?? item.rate ?? 50) || 0;
+                    const margenGanancia = Number(item.margenGanancia ?? item.profitMargin ?? 0) || 0;
+                    const costoMateriales = Number(item.costoMateriales ?? item.materialsCost ?? 0) || 0;
+                    const calculado = (horasTrabajo * costoHora + costoMateriales) * (1 + margenGanancia / 100);
+                    const precioFinal = Number(item.precioFinal ?? item.finalPrice ?? calculado.toFixed(2)) || 0;
+
+                    let materialesJson = item.materialesJson;
+                    if (materialesJson === undefined) {
+                        materialesJson = Array.isArray(item.materials) ? JSON.stringify(item.materials) : '[]';
+                    } else if (typeof materialesJson !== 'string') {
+                        materialesJson = JSON.stringify(materialesJson);
+                    }
+
+                    return {
+                        nombreProyecto,
+                        horasTrabajo,
+                        costoHora,
+                        margenGanancia,
+                        costoMateriales,
+                        precioFinal,
+                        materialesJson
+                    };
+                });
+
+                let res = await fetch(`${API_CALCULOS}/importar`, {
+                    method: 'POST',
+                    headers: authHeaders(),
+                    body: JSON.stringify({ calculos: calculosNormalizados })
+                });
+
+                if (res.status === 404) {
+                    let subidos = 0;
+                    for (const calc of calculosNormalizados) {
+                        const r = await fetch(API_CALCULOS, {
+                            method: 'POST',
+                            headers: authHeaders(),
+                            body: JSON.stringify(calc)
+                        });
+                        if (r.ok) subidos++;
+                    }
+                    showToast(`Se subieron ${subidos} de ${calculosNormalizados.length} cálculo(s) a Neon.`);
+                    if (typeof fetchSavedProjects === 'function') fetchSavedProjects();
+                    return;
+                }
+
+                const rawText = await res.text();
+                let data;
+                try {
+                    data = JSON.parse(rawText);
+                } catch {
+                    throw new Error(`El servidor respondió HTML (${res.status}). Verifica que el backend esté corriendo en :8080.`);
+                }
+
+                if (!res.ok) {
+                    showToast(data.error || 'No se pudo importar a Neon.');
+                    return;
+                }
+
+                showToast(data.mensaje || `Se importaron ${calculosNormalizados.length} cálculo(s) a Neon.`);
+                if (typeof fetchSavedProjects === 'function') fetchSavedProjects();
+            } catch (err) {
+                showToast('Error al leer o subir el JSON: ' + err.message);
+            } finally {
+                event.target.value = '';
+            }
+        }
+    </script>
+</body>
+</html>

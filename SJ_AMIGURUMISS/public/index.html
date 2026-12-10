@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SJ Amigurumis — Acceso</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --rose: #F4E3E6;
+      --rose-dark: #D8A7B1;
+      --cream: #FFF9F5;
+      --cream-dark: #F3E9E0;
+      --purple: #E4D5F2;
+      --purple-dark: #B197C7;
+      --text: #4A3E3D;
+      --muted: #7D6E6D;
+      --accent: #C86B85;
+      --accent-hover: #B25770;
+      --exito-bg: #eef7f2;
+      --exito-txt: #1f6b43;
+      --error-bg: #fdeeed;
+      --error-txt: #a62821;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--cream);
+      color: var(--text);
+      background-image: radial-gradient(#E4D5F2 0.85px, transparent 0.85px),
+                        radial-gradient(#F4E3E6 0.85px, #FFF9F5 0.85px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--rose);
+      border-radius: 28px;
+      padding: 34px 30px;
+      box-shadow: 0 18px 40px rgba(74, 62, 61, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--rose-dark), var(--purple-dark), var(--accent));
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .logo-wrap {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 2.5px solid var(--rose-dark);
+      background: linear-gradient(135deg, var(--rose), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(200, 107, 133, 0.18);
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .logo-fallback {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream);
+      border: 1px solid rgba(216, 167, 177, 0.45);
+      padding: 5px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover:not(.active) {
+      background: var(--rose);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(200, 107, 133, 0.28);
+    }
+
+    form {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    form.active {
+      display: flex;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap i.left-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--rose-dark);
+      font-size: 0.92rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 11px 38px 11px 38px;
+      border: 1.5px solid rgba(216, 167, 177, 0.55);
+      border-radius: 14px;
+      font-size: 0.94rem;
+      font-weight: 500;
+      color: var(--text);
+      background: var(--cream);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--purple-dark);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(228, 213, 242, 0.55);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      padding: 4px;
+    }
+
+    /* Apartado de Políticas de Privacidad */
+    .privacy-box {
+      background: linear-gradient(135deg, rgba(244, 227, 230, 0.45), rgba(228, 213, 242, 0.45));
+      border: 1.5px solid rgba(216, 167, 177, 0.5);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 2px;
+    }
+
+    .privacy-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      line-height: 1.45;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .privacy-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .privacy-note {
+      margin-top: 6px;
+      padding-left: 28px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .privacy-link {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: underline;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+      cursor: pointer;
+    }
+
+    button[type="submit"] {
+      margin-top: 4px;
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(200, 107, 133, 0.25);
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button[type="submit"]:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    button[type="submit"]:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .mensaje {
+      margin-top: 16px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+      line-height: 1.4;
+    }
+
+    .mensaje.show {
+      display: block;
+    }
+
+    .mensaje.error {
+      background: var(--error-bg);
+      color: var(--error-txt);
+      border: 1px solid rgba(166, 40, 33, 0.2);
+    }
+
+    .mensaje.exito {
+      background: var(--exito-bg);
+      color: var(--exito-txt);
+      border: 1px solid rgba(31, 107, 67, 0.2);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--rose-dark);
+      font-size: 0.77rem;
+      color: var(--muted);
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Modal Políticas de Privacidad */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 62, 61, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #ffffff;
+      border: 2px solid var(--rose);
+      border-radius: 24px;
+      max-width: 480px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 20px 45px rgba(74, 62, 61, 0.18);
+    }
+
+    .modal h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.35rem;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal p, .modal li {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .modal ul {
+      margin: 10px 0 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-modal {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal.sec {
+      background: var(--cream-dark);
+      color: var(--text);
+    }
+
+    .btn-modal.pri {
+      background: var(--accent);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand-header">
+      <div class="logo-wrap">
+        <img src="logo.jpeg" alt="SJ Amigurumis" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        <span class="logo-fallback" style="display:none;">SJ</span>
+      </div>
+      <h1 class="brand">SJ Amigurumis</h1>
+      <p id="subtitulo" class="subtitle">Ingresa con tu correo y contraseña</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" id="tab-login" class="tab-btn active">
+        <i class="fa-solid fa-right-to-bracket"></i> Iniciar sesión
+      </button>
+      <button type="button" id="tab-registro" class="tab-btn">
+        <i class="fa-solid fa-user-plus"></i> Registrarse
+      </button>
+    </div>
+
+    <!-- FORMULARIO LOGIN -->
+    <form id="form-login" class="active">
+      <div class="field">
+        <label for="login-correo">Correo electrónico</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-envelope left-icon"></i>
+          <input type="email" id="login-correo" placeholder="tucorreo@ejemplo.com" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="login-password">Contraseña</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock left-icon"></i>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+          <button type="button" class="toggle-pass" onclick="togglePassword('login-password', this)" aria-label="Mostrar contraseña">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="privacy-box">
+        <label class="privacy-check" for="privacidad-login">
+          <input type="checkbox" id="privacidad-login" required />
+          <span>Acepto las <button type="button" class="privacy-link" onclick="abrirModalPrivacidad()">Políticas de Privacidad</button>.</span>
+        </label>
+        <p class="privacy-note">
+          <i class="fa-solid fa-shield-halved" style="color: var(--accent);"></i>
+          Tus datos e información personal están protegidos y solo serán usados estrictamente para el uso y acceso del sitio web.
+        </p>
+      </div>
+
+      <button type="submit" id="btn-login">
+        <i class="fa-solid fa-sparkles"></i> Entrar a la tienda
+      </button>
+    </form>
+
+    <!-- FORMULARIO REGISTRO -->
+    <form id="form-registro">
+      <div class="field">
+        <label for="reg-nombre">Nombre completo</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-user left-icon"></i>
+          <input type="text" id="reg-nombre" placeholder="Tu nombre" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-correo">Correo electrónico</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-envelope left-icon"></i>
+          <input type="email" id="reg-correo" placeholder="tucorreo@ejemplo.com" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="reg-password">Contraseña</label>
+        <div class="input-wrap">
+          <i class="fa-solid fa-lock left-icon"></i>
+          <input type="password" id="reg-password" placeholder="Mínimo 4 caracteres" minlength="4" required />
+          <button type="button" class="toggle-pass" onclick="togglePassword('reg-password', this)" aria-label="Mostrar contraseña">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="privacy-box">
+        <label class="privacy-check" for="privacidad-registro">
+          <input type="checkbox" id="privacidad-registro" required />
+          <span>He leído y acepto las <button type="button" class="privacy-link" onclick="abrirModalPrivacidad()">Políticas de Privacidad</button>.</span>
+        </label>
+        <p class="privacy-note">
+          <i class="fa-solid fa-shield-halved" style="color: var(--accent);"></i>
+          Tus datos e información personal están protegidos y solo serán usados estrictamente para el uso y acceso del sitio web.
+        </p>
+      </div>
+
+      <button type="submit" id="btn-registro">
+        <i class="fa-solid fa-heart"></i> Crear cuenta
+      </button>
+    </form>
+
+    <div id="mensaje" class="mensaje"></div>
+
+    <div class="footer-note">
+      <i class="fa-solid fa-lock" style="color: var(--accent);"></i>
+      <span>Conexión segura &bull; SJ Amigurumis</span>
+    </div>
+  </div>
+
+  <!-- MODAL DETALLE POLÍTICAS DE PRIVACIDAD -->
+  <div id="modal-privacidad" class="modal-backdrop" onclick="cerrarModalSiFondo(event)">
+    <div class="modal">
+      <h2><i class="fa-solid fa-shield-heart" style="color: var(--accent);"></i> Políticas de Privacidad</h2>
+      <p>
+        En <strong>SJ Amigurumis</strong> valoramos y resguardamos tu privacidad. Al registrarte o iniciar sesión, aceptas las siguientes condiciones:
+      </p>
+      <ul>
+        <li><strong>Protección de datos:</strong> Tu nombre, correo electrónico y contraseña se almacenan de forma segura (contraseñas cifradas) en nuestra base de datos.</li>
+        <li><strong>Uso exclusivo:</strong> Tu información personal será utilizada <strong>estrictamente para el acceso, autenticación y funcionamiento interno del sitio web</strong>.</li>
+        <li><strong>Confidencialidad:</strong> Tus datos no se venden, comparten ni ceden a terceros con fines publicitarios o comerciales.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-modal sec" onclick="cerrarModalPrivacidad()">Cerrar</button>
+        <button type="button" class="btn-modal pri" onclick="aceptarYCerrarModal()">Aceptar políticas</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "http://localhost:8080";
+
+    const tabLogin = document.getElementById("tab-login");
+    const tabRegistro = document.getElementById("tab-registro");
+    const formLogin = document.getElementById("form-login");
+    const formRegistro = document.getElementById("form-registro");
+    const subtitulo = document.getElementById("subtitulo");
+    const mensajeEl = document.getElementById("mensaje");
+
+    function mostrarMensaje(texto, tipo = "error") {
+      mensajeEl.textContent = texto;
+      mensajeEl.className = `mensaje show ${tipo}`;
+    }
+
+    function limpiarMensaje() {
+      mensajeEl.textContent = "";
+      mensajeEl.className = "mensaje";
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector("i");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.className = "fa-regular fa-eye-slash";
+      } else {
+        input.type = "password";
+        icon.className = "fa-regular fa-eye";
+      }
+    }
+
+    function abrirModalPrivacidad() {
+      document.getElementById("modal-privacidad").classList.add("open");
+    }
+
+    function cerrarModalPrivacidad() {
+      document.getElementById("modal-privacidad").classList.remove("open");
+    }
+
+    function cerrarModalSiFondo(e) {
+      if (e.target.id === "modal-privacidad") cerrarModalPrivacidad();
+    }
+
+    function aceptarYCerrarModal() {
+      document.getElementById("privacidad-login").checked = true;
+      document.getElementById("privacidad-registro").checked = true;
+      cerrarModalPrivacidad();
+    }
+
+    tabLogin.addEventListener("click", () => {
+      tabLogin.classList.add("active");
+      tabRegistro.classList.remove("active");
+      formLogin.classList.add("active");
+      formRegistro.classList.remove("active");
+      subtitulo.textContent = "Ingresa con tu correo y contraseña";
+      limpiarMensaje();
+    });
+
+    tabRegistro.addEventListener("click", () => {
+      tabRegistro.classList.add("active");
+      tabLogin.classList.remove("active");
+      formRegistro.classList.add("active");
+      formLogin.classList.remove("active");
+      subtitulo.textContent = "Crea tu cuenta para explorar el catálogo";
+      limpiarMensaje();
+    });
+
+    // INICIO DE SESIÓN
+    formLogin.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      limpiarMensaje();
+
+      if (!document.getElementById("privacidad-login").checked) {
+        mostrarMensaje("Debes aceptar las Políticas de Privacidad para continuar.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-login");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando...';
+
+      const correo = document.getElementById("login-correo").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      try {
+        const res = await fetch(`${API_URL}/api/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ correo, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          mostrarMensaje(data.error || "Correo o contraseña incorrectos.", "error");
+          return;
+        }
+
+        // Guardamos en ambas claves por compatibilidad entre vistas
+        localStorage.setItem("usuarioSJ", JSON.stringify(data));
+        localStorage.setItem("usuario", JSON.stringify(data));
+        localStorage.setItem("rolSJ", data.rol || "CLIENTE");
+
+        mostrarMensaje(`¡Bienvenido/a, ${data.nombre}! (${data.rol})`, "exito");
+
+        setTimeout(() => {
+          if (data.rol === "ADMIN") {
+            window.location.href = "admin.html";
+          } else {
+            window.location.href = "cliente.html";
+          }
+        }, 700);
+      } catch (err) {
+        mostrarMensaje("No se pudo conectar con http://localhost:8080. Revisa que node server.js esté abierto.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Entrar a la tienda';
+      }
+    });
+
+    // REGISTRO DE USUARIO
+    formRegistro.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      limpiarMensaje();
+
+      if (!document.getElementById("privacidad-registro").checked) {
+        mostrarMensaje("Debes aceptar las Políticas de Privacidad para crear tu cuenta.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-registro");
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registrando...';
+
+      const nombre = document.getElementById("reg-nombre").value.trim();
+      const correo = document.getElementById("reg-correo").value.trim();
+      const password = document.getElementById("reg-password").value;
+
+      try {
+        const res = await fetch(`${API_URL}/api/auth/registro`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nombre, correo, password })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          mostrarMensaje(data.error || "No se pudo registrar el usuario.", "error");
+          return;
+        }
+
+        localStorage.setItem("usuarioSJ", JSON.stringify(data));
+        localStorage.setItem("usuario", JSON.stringify(data));
+        localStorage.setItem("rolSJ", data.rol || "CLIENTE");
+
+        mostrarMensaje(`Cuenta creada con éxito para ${data.nombre}. Redirigiendo...`, "exito");
+
+        setTimeout(() => {
+          window.location.href = "cliente.html";
+        }, 900);
+      } catch (err) {
+        mostrarMensaje("No se pudo conectar con http://localhost:8080. Revisa que node server.js esté abierto.", "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-heart"></i> Crear cuenta';
+      }
+    });
+  </script>
+</body>
+</html>
