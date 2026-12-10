@@ -541,7 +541,7 @@
   </div>
 
   <script>
-    const API_URL = "http://localhost:8080";
+    const API_URL = "";
 
     const tabLogin = document.getElementById("tab-login");
     const tabRegistro = document.getElementById("tab-registro");
@@ -654,7 +654,7 @@
           }
         }, 700);
       } catch (err) {
-        mostrarMensaje("No se pudo conectar con http://localhost:8080. Revisa que node server.js esté abierto.", "error");
+        mostrarMensaje("No se pudo conectar con el servidor. Intenta de nuevo en unos segundos.", "error");
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Entrar a la tienda';
@@ -703,7 +703,7 @@
           window.location.href = "cliente.html";
         }, 900);
       } catch (err) {
-        mostrarMensaje("No se pudo conectar con http://localhost:8080. Revisa que node server.js esté abierto.", "error");
+        mostrarMensaje("No se pudo conectar con el servidor. Intenta de nuevo en unos segundos.", "error");
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-heart"></i> Crear cuenta';
